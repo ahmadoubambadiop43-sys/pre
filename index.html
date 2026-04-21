@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ENA Prep">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ENA Prep — Ahmadou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e1a;
+  --bg2: #1a1828;
+  --bg3: #231f35;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0eeff;
+  --text2: #9b97b8;
+  --text3: #6b677f;
+  --purple: #8b7ff5;
+  --purple-dim: rgba(139,127,245,0.15);
+  --purple-glow: rgba(139,127,245,0.3);
+  --teal: #2dd4a0;
+  --teal-dim: rgba(45,212,160,0.12);
+  --amber: #f4a535;
+  --amber-dim: rgba(244,165,53,0.12);
+  --red: #f06a6a;
+  --red-dim: rgba(240,106,106,0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 400;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(70px + var(--safe-bottom));
+}
+
+/* ── HEADER ── */
+.header {
+  padding: calc(var(--safe-top) + 20px) 20px 0;
+  background: linear-gradient(180deg, var(--bg) 80%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 16px;
+  border-bottom: 0.5px solid var(--border);
+}
+.header-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--text);
+  line-height: 1.1;
+}
+.header-title span {
+  color: var(--purple);
+}
+.header-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .04em;
+}
+.header-date {
+  text-align: right;
+}
+.header-date .day {
+  font-family: 'DM Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--purple);
+  line-height: 1;
+}
+.header-date .month {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px;
+  position: sticky;
+  top: calc(var(--safe-top) + 72px);
+  background: var(--bg);
+  z-index: 9;
+}
+.tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text3);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+}
+.tab.active {
+  background: var(--purple-dim);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+/* ── CONTENT PAGES ── */
+.page { display: none; padding: 0 20px 20px; }
+.page.active { display: block; }
+
+/* ── TODAY CARD ── */
+.today-banner {
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.today-banner::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--teal));
+}
+.today-label {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.today-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.slot-list { display: flex; flex-direction: column; gap: 8px; }
+.slot-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 0.5px solid var(--border);
+  background: var(--bg3);
+  transition: all .2s;
+  cursor: pointer;
+}
+.slot-item.done {
+  opacity: .45;
+}
+.slot-item.active-now {
+  border-color: var(--purple);
+  background: var(--purple-dim);
+}
+.slot-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.slot-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  min-width: 44px;
+}
+.slot-desc {
+  font-size: 13px;
+  color: var(--text);
+  flex: 1;
+  line-height: 1.4;
+}
+.slot-type {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+.type-style { background: var(--purple-dim); color: var(--purple); }
+.type-theme { background: var(--teal-dim); color: var(--teal); }
+.type-fixed { background: rgba(255,255,255,0.05); color: var(--text3); }
+.type-repos { background: var(--amber-dim); color: var(--amber); }
+
+.check-btn {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+  font-size: 12px;
+}
+.slot-item.done .check-btn {
+  background: var(--teal-dim);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* ── PROGRESS RING ── */
+.progress-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.prog-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+.prog-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.prog-val { font-size: 24px; font-weight: 600; color: var(--text); }
+.prog-val span { font-size: 13px; color: var(--text3); font-weight: 400; }
+.prog-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border2);
+  margin-top: 8px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .5s ease;
+}
+
+/* ── THEMES PAGE ── */
+.themes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.themes-title { font-size: 15px; font-weight: 500; color: var(--text); }
+.themes-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+
+.theme-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all .2s;
+  -webkit-user-select: none;
+}
+.theme-item:active { transform: scale(0.98); }
+.theme-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  min-width: 24px;
+}
+.theme-name { flex: 1; font-size: 13px; color: var(--text); line-height: 1.3; }
+.theme-status {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  border: 1px solid var(--border2);
+  background: transparent;
+  transition: all .2s;
+  cursor: pointer;
+}
+.theme-item[data-state="done"] .theme-status {
+  background: var(--teal-dim);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.theme-item[data-state="review"] .theme-status {
+  background: var(--amber-dim);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.theme-item[data-state="done"] { border-color: rgba(45,212,160,0.2); }
+.theme-item[data-state="review"] { border-color: rgba(244,165,53,0.2); }
+
+.legend-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.legend-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text3);
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ── STYLE PAGE ── */
+.style-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.style-week-label {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--purple);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.style-exo {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.style-tip {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+  padding: 10px 12px;
+  background: var(--purple-dim);
+  border-radius: 8px;
+  border-left: 2px solid var(--purple);
+}
+
+.exo-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.exo-nav button {
+  flex: 1;
+  padding: 9px;
+  border: 0.5px solid var(--border2);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.exo-nav button:active { transform: scale(0.97); background: var(--bg3); }
+
+/* ── SETTINGS PAGE ── */
+.settings-section { margin-bottom: 20px; }
+.settings-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 14px;
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--text);
+}
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--bg3);
+  border-radius: 12px;
+  border: 0.5px solid var(--border2);
+  cursor: pointer;
+  position: relative;
+  transition: background .2s;
+}
+.toggle.on { background: var(--purple); border-color: var(--purple); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 2px; left: 2px;
+  transition: transform .2s;
+}
+.toggle.on::after { transform: translateX(20px); }
+
+/* ── NAV BAR ── */
+.navbar {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(15,14,26,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--border2);
+  padding: 10px 0 calc(10px + var(--safe-bottom));
+  display: flex;
+  z-index: 20;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: all .15s;
+}
+.nav-icon {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--text3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s; }
+.nav-label { font-size: 10px; color: var(--text3); transition: color .15s; letter-spacing: .02em; }
+.nav-item.active .nav-icon svg { stroke: var(--purple); }
+.nav-item.active .nav-label { color: var(--purple); }
+
+/* ── NOTIFICATION TOAST ── */
+.toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 16px);
+  left: 50%; transform: translateX(-50%) translateY(-100px);
+  background: var(--bg2);
+  border: 0.5px solid var(--purple);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 100;
+  transition: transform .3s ease;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(139,127,245,0.2);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── PHASE BADGE ── */
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 0.5px solid var(--purple);
+  color: var(--purple);
+  background: var(--purple-dim);
+  margin-bottom: 16px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .03em;
+}
+.phase-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-inner">
+      <div>
+        <div class="header-title">ENA <span>Prep</span></div>
+        <div class="header-sub" id="header-sub">Chargement...</div>
+      </div>
+      <div class="header-date">
+        <div class="day" id="hday">--</div>
+        <div class="month" id="hmonth">---</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('today',this)">Aujourd'hui</button>
+    <button class="tab" onclick="showPage('themes',this)">Thèmes</button>
+    <button class="tab" onclick="showPage('style',this)">Style</button>
+    <button class="tab" onclick="showPage('config',this)">Réglages</button>
+  </div>
+
+  <!-- PAGE AUJOURD'HUI -->
+  <div class="page active" id="page-today">
+    <div class="phase-badge"><div class="phase-dot"></div><span id="phase-label">Mois 1 — Fondations</span></div>
+
+    <div class="progress-row">
+      <div class="prog-card">
+        <div class="prog-label">Thèmes complétés</div>
+        <div class="prog-val" id="prog-themes-val">7 <span>/ 22</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-themes-bar" style="width:32%;background:var(--teal)"></div></div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-label">Semaine en cours</div>
+        <div class="prog-val" id="prog-week-val">0 <span>/ 6</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-week-bar" style="width:0%;background:var(--purple)"></div></div>
+      </div>
+    </div>
+
+    <div class="today-banner">
+      <div class="today-label">Planning du jour</div>
+      <div class="today-title" id="today-day-title">Chargement...</div>
+      <div class="slot-list" id="slot-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE THÈMES -->
+  <div class="page" id="page-themes">
+    <div class="themes-header">
+      <div class="themes-title">Les 22 thèmes ENA</div>
+      <div class="themes-count" id="themes-count">7/22 faits</div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-pill"><div class="legend-dot" style="background:var(--teal)"></div>Fait</div>
+      <div class="legend-pill"><div class="legend-dot" style="background:var(--amber)"></div>À réviser</div>
+      <div class="legend-pill"><div class="legend-dot" style="background:var(--border2)"></div>À faire</div>
+    </div>
+    <div id="themes-list"></div>
+  </div>
+
+  <!-- PAGE STYLE -->
+  <div class="page" id="page-style">
+    <div class="exo-nav">
+      <button onclick="changeExo(-1)">← Précédent</button>
+      <button onclick="changeExo(1)">Suivant →</button>
+    </div>
+    <div id="style-content"></div>
+  </div>
+
+  <!-- PAGE CONFIG -->
+  <div class="page" id="page-config">
+    <div class="settings-section">
+      <div class="settings-label">Alertes</div>
+      <div class="settings-row">
+        <span>6h00 — Exercice style</span>
+        <div class="toggle on" id="toggle-style" onclick="toggleSetting(this,'style')"></div>
+      </div>
+      <div class="settings-row">
+        <span>12h00 — Thème du jour</span>
+        <div class="toggle on" id="toggle-theme" onclick="toggleSetting(this,'theme')"></div>
+      </div>
+      <div class="settings-row">
+        <span>Samedi 7h — Session longue</span>
+        <div class="toggle on" id="toggle-samedi" onclick="toggleSetting(this,'samedi')"></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Progression</div>
+      <div class="settings-row">
+        <span>Phase actuelle</span>
+        <span style="color:var(--purple);font-size:13px;" id="config-phase">Mois 1</span>
+      </div>
+      <div class="settings-row">
+        <span>Jours de préparation</span>
+        <span style="color:var(--text2);font-size:13px;" id="config-days">0 j</span>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Notifications</div>
+      <div class="settings-row" style="cursor:pointer" onclick="requestNotifPermission()">
+        <span>Activer les notifications</span>
+        <span style="color:var(--purple);font-size:13px;" id="notif-status">Appuyer</span>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Données</div>
+      <div class="settings-row" style="cursor:pointer;color:var(--red)" onclick="resetData()">
+        Réinitialiser la progression
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-item active" onclick="showPage('today',null,this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+    <div class="nav-label">Aujourd'hui</div>
+  </div>
+  <div class="nav-item" onclick="showPage('themes',null,this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+    <div class="nav-label">Thèmes</div>
+  </div>
+  <div class="nav-item" onclick="showPage('style',null,this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+    <div class="nav-label">Style</div>
+  </div>
+  <div class="nav-item" onclick="showPage('config',null,this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+    <div class="nav-label">Réglages</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const THEMES = [
+  "Gouvernance publique","Souveraineté alimentaire","Hydrocarbures et énergie",
+  "Intégration africaine","Genre et développement","Laïcité et fait religieux",
+  "Sport, violence et société","Commande publique en Afrique","Démocratie et État de droit",
+  "Finances publiques","Décentralisation","Justice et réforme judiciaire",
+  "Environnement et développement durable","Migrations et diaspora","Numérique et transformation digitale",
+  "Sécurité et défense nationale","Santé publique","Emploi et formation professionnelle",
+  "Relations internationales du Sénégal","Économie sociale et solidaire",
+  "Réforme de l'État","Droits humains et libertés fondamentales"
+];
+
+const STYLE_EXERCICES = [
+  { semaine: "Mois 1 — Semaine 1", exo: "La phrase courte", desc: "Prends une dissertation déjà écrite. Repère toutes les phrases de plus de 3 lignes. Coupe-les en deux. Vérifie que chaque phrase a un seul sujet, un seul verbe, une seule idée.", tip: "Le jury ENA sanctionne la phrase trop dense. Une idée = une phrase. La clarté est une marque d'intelligence, pas de pauvreté intellectuelle." },
+  { semaine: "Mois 1 — Semaine 2", exo: "Le paragraphe AEI", desc: "Tout paragraphe doit suivre la structure : Affirmation (1 phrase) → Explication (2-3 phrases) → Illustration (exemple concret sénégalais ou africain). Réécris 3 paragraphes selon ce modèle.", tip: "L'illustration est ce qui manque le plus aux candidats. Un exemple précis (loi, institution, date) vaut mieux qu'une généralité." },
+  { semaine: "Mois 1 — Semaine 3", exo: "Les connecteurs logiques", desc: "Bannis 'de plus', 'en outre', 'par ailleurs'. Remplace-les par des connecteurs forts : 'En conséquence', 'À cet égard', 'Il s'ensuit que', 'Force est de constater', 'C'est pourquoi'. Relis un de tes textes et effectue les substitutions.", tip: "Les connecteurs trahissent le niveau du candidat. Les faibles utilisent 'également' et 'aussi'. Les bons utilisent des connecteurs qui montrent la logique du raisonnement." },
+  { semaine: "Mois 1 — Semaine 4", exo: "L'accroche d'introduction", desc: "Exercice : écris 3 accroches différentes pour un même sujet. Type 1 : chiffre ou statistique frappante. Type 2 : citation d'un auteur ou d'un texte officiel. Type 3 : paradoxe ou tension.", tip: "Une bonne accroche ne doit pas dépasser 3 lignes. Elle doit créer une tension que la dissertation va résoudre." },
+  { semaine: "Mois 2 — Semaine 1", exo: "La transition entre parties", desc: "Écris une transition complète entre deux parties. Elle doit : (1) conclure la partie précédente en 1 phrase, (2) annoncer la suivante en 1 phrase, (3) créer un lien logique. Pratique sur 3 paires de parties différentes.", tip: "La transition est un bilan partiel, pas un résumé. Elle doit montrer que la partie précédente était nécessaire pour poser la question suivante." },
+  { semaine: "Mois 2 — Semaine 2", exo: "Le vocabulaire administratif", desc: "À mémoriser et utiliser : 'impulser', 'mettre en cohérence', 'rationaliser', 'consolider', 'parachever', 'insuffler', 'lever les obstacles à', 'articuler', 'déclinaison opérationnelle', 'transversalité'. Utilise 5 de ces termes dans un paragraphe cohérent.", tip: "Ce vocabulaire signal que tu maîtrises le registre de l'administration publique. Il n'est pas décoratif : il porte une vision de l'action publique." },
+  { semaine: "Mois 2 — Semaine 3", exo: "La problématique", desc: "La problématique doit reformuler le sujet comme une tension entre deux réalités vraies. Exercice : pour 3 sujets différents, écris une problématique en 2 phrases. Phrase 1 : la tension. Phrase 2 : l'enjeu de la résoudre.", tip: "Évite la problématique-question rhétorique ('Comment X peut-il Y ?'). Préfère la formulation d'une tension réelle que ton plan va dénouer." },
+  { semaine: "Mois 2 — Semaine 4", exo: "La conclusion et l'ouverture", desc: "La conclusion ENA en 3 mouvements : (1) synthèse des parties en 2 phrases sans répétition, (2) réponse nette à la problématique, (3) ouverture sur un enjeu supérieur ou une question connexe. Rédige 3 conclusions complètes.", tip: "L'ouverture ne doit pas introduire un nouveau sujet. Elle doit élever le regard. Un bon exemple : finir sur un enjeu d'intégration régionale quand le sujet portait sur une politique nationale." },
+  { semaine: "Mois 3 — Semaine 1", exo: "La formule marquante", desc: "Exercice d'écriture : formule une idée banale de 5 façons différentes, en allant vers plus de relief. Ex : 'La gouvernance est importante' → 'La gouvernance conditionne la légitimité de l'État'. Prends 5 idées courantes et reformule-les.", tip: "Une formule forte est celle qu'un correcteur va souligner. Elle dit quelque chose de vrai, de précis, et d'inattendu. C'est un atout de distinction." },
+  { semaine: "Mois 3 — Semaine 2", exo: "Dissertation en 2h", desc: "Simulation complète : prends un sujet de ta liste, mets 2h, écris plan + introduction + développement + conclusion. Respecte les contraintes formelles. Auto-corrèige ensuite en utilisant la grille : accroche / problématique / transitions / formules / conclusion.", tip: "La première simulation fait toujours mal. C'est normal. L'objectif n'est pas la perfection mais de t'habituer à la contrainte de temps." }
+];
+
+// ── STATE ──
+let state = JSON.parse(localStorage.getItem('ena_state') || 'null') || {
+  startDate: new Date().toISOString().split('T')[0],
+  themes: Array(22).fill('todo'), // 'todo','done','review'
+  weekDone: 0,
+  dayChecks: {},
+  settings: { style: true, theme: true, samedi: true },
+  currentExo: 0
+};
+// Init 7 thèmes déjà faits
+if (state.themes.filter(t => t !== 'todo').length === 0) {
+  for (let i = 0; i < 7; i++) state.themes[i] = 'done';
+}
+function save() { localStorage.setItem('ena_state', JSON.stringify(state)); }
+
+// ── NAV ──
+let activeNavItems = [document.querySelector('.nav-item.active')];
+function showPage(name, tabBtn, navBtn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (tabBtn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tabBtn.classList.add('active');
+  }
+  if (navBtn) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navBtn.classList.add('active');
+    // sync tabs
+    const map = {today:0,themes:1,style:2,config:3};
+    document.querySelectorAll('.tab')[map[name]]?.classList.add('active');
+    document.querySelectorAll('.tab').forEach((t,i) => { if(i !== map[name]) t.classList.remove('active'); });
+  }
+}
+
+// ── DATE ──
+const DAYS_FR = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const MONTHS_FR = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+function initHeader() {
+  const now = new Date();
+  document.getElementById('hday').textContent = now.getDate();
+  document.getElementById('hmonth').textContent = MONTHS_FR[now.getMonth()] + ' ' + now.getFullYear();
+  const start = new Date(state.startDate);
+  const diff = Math.floor((now - start) / 86400000);
+  const mois = Math.floor(diff / 30) + 1;
+  const phase = mois <= 5 ? ['Fondations','Construction','Densité','Endurance','Simulation'][Math.min(mois-1,4)] : 'Final';
+  document.getElementById('phase-label').textContent = `Mois ${Math.min(mois,5)} — ${phase}`;
+  document.getElementById('header-sub').textContent = `J+${diff} · ${DAYS_FR[now.getDay()]}`;
+  document.getElementById('config-phase').textContent = `Mois ${Math.min(mois,5)}`;
+  document.getElementById('config-days').textContent = `${diff} j`;
+}
+
+// ── TODAY SLOTS ──
+const WEEK_SCHEDULE = [
+  // 0=dim,1=lun,2=mar,3=mer,4=jeu,5=ven,6=sam
+  { // Dimanche
+    slots: [
+      { time:'Toute la journée', desc:'Repos — Pas d'ENA', type:'repos', color:'var(--amber)', key:'sun-repos' }
+    ]
+  },
+  { // Lundi-Vendredi (utilisé pour 1-5)
+    slots: [
+      { time:'6h – 7h', desc:'Exercice de style ENA', type:'style', color:'var(--purple)', key:'style' },
+      { time:'8h – 12h', desc:'Stage ETIC', type:'fixed', color:'var(--text3)', key:'stage1' },
+      { time:'12h – 13h', desc:'Lecture thème du jour', type:'theme', color:'var(--teal)', key:'theme' },
+      { time:'13h – 17h', desc:'Stage ETIC', type:'fixed', color:'var(--text3)', key:'stage2' },
+      { time:'18h – 21h', desc:'Cours Master 2', type:'fixed', color:'var(--text3)', key:'cours' },
+    ]
+  },
+  null,null,null,null, // mar-ven same as lun
+  { // Samedi
+    slots: [
+      { time:'7h – 9h', desc:'Dissertation complète', type:'theme', color:'var(--teal)', key:'diss' },
+      { time:'10h – 12h', desc:'Auto-correction style', type:'style', color:'var(--purple)', key:'autocorr' },
+      { time:'12h – 13h', desc:'Révision thème ancien', type:'theme', color:'var(--teal)', key:'rev' },
+    ]
+  }
+];
+
+function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+function initToday() {
+  const now = new Date();
+  const dow = now.getDay();
+  const h = now.getHours();
+  const dayName = DAYS_FR[dow];
+  document.getElementById('today-day-title').textContent = dayName + (dow === 0 ? ' — repos' : dow === 6 ? ' — session longue' : '');
+  const sched = dow === 0 ? WEEK_SCHEDULE[0] : dow === 6 ? WEEK_SCHEDULE[6] : WEEK_SCHEDULE[1];
+  const todayKey = getTodayKey();
+  if (!state.dayChecks[todayKey]) state.dayChecks[todayKey] = {};
+  const checks = state.dayChecks[todayKey];
+  const list = document.getElementById('slot-list');
+  list.innerHTML = '';
+  let weekDone = 0;
+  sched.slots.forEach(s => {
+    const startH = parseInt(s.time.split('h')[0]);
+    const isNow = h >= startH && h < (startH + 3);
+    const isDone = checks[s.key] || false;
+    if (isDone) weekDone++;
+    const item = document.createElement('div');
+    item.className = 'slot-item' + (isDone ? ' done' : '') + (isNow && !isDone ? ' active-now' : '');
+    item.innerHTML = `
+      <div class="slot-dot" style="background:${s.color}"></div>
+      <div class="slot-time">${s.time}</div>
+      <div class="slot-desc">${s.desc}</div>
+      <div class="slot-type type-${s.type}">${s.type}</div>
+      <button class="check-btn" onclick="toggleCheck('${s.key}','${todayKey}',this)">${isDone ? '✓' : ''}</button>
+    `;
+    list.appendChild(item);
+  });
+  const total = sched.slots.filter(s => s.type !== 'fixed').length;
+  state.weekDone = weekDone;
+  document.getElementById('prog-week-val').innerHTML = `${weekDone} <span>/ ${total}</span>`;
+  document.getElementById('prog-week-bar').style.width = Math.round(weekDone/total*100) + '%';
+  updateThemeProgress();
+  save();
+}
+
+function toggleCheck(key, dateKey, btn) {
+  if (!state.dayChecks[dateKey]) state.dayChecks[dateKey] = {};
+  state.dayChecks[dateKey][key] = !state.dayChecks[dateKey][key];
+  save();
+  initToday();
+}
+
+// ── THEMES ──
+function initThemes() {
+  const list = document.getElementById('themes-list');
+  list.innerHTML = '';
+  const done = state.themes.filter(t => t === 'done').length;
+  const rev = state.themes.filter(t => t === 'review').length;
+  document.getElementById('themes-count').textContent = `${done}/22 faits · ${rev} à réviser`;
+  THEMES.forEach((name, i) => {
+    const st = state.themes[i];
+    const item = document.createElement('div');
+    item.className = 'theme-item';
+    item.dataset.state = st;
+    const icon = st === 'done' ? '✓' : st === 'review' ? '↻' : '';
+    item.innerHTML = `
+      <div class="theme-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="theme-name">${name}</div>
+      <div class="theme-status" onclick="cycleTheme(${i},this)">${icon}</div>
+    `;
+    list.appendChild(item);
+  });
+  updateThemeProgress();
+}
+
+function cycleTheme(i, btn) {
+  const cycle = { todo:'done', done:'review', review:'todo' };
+  state.themes[i] = cycle[state.themes[i]];
+  save();
+  initThemes();
+  initToday();
+}
+
+function updateThemeProgress() {
+  const done = state.themes.filter(t => t === 'done').length;
+  document.getElementById('prog-themes-val').innerHTML = `${done} <span>/ 22</span>`;
+  document.getElementById('prog-themes-bar').style.width = Math.round(done/22*100) + '%';
+}
+
+// ── STYLE EXERCICES ──
+function renderStyle() {
+  const idx = state.currentExo % STYLE_EXERCICES.length;
+  const e = STYLE_EXERCICES[idx];
+  document.getElementById('style-content').innerHTML = `
+    <div class="style-card">
+      <div class="style-week-label">${e.semaine} · ${idx+1}/${STYLE_EXERCICES.length}</div>
+      <div class="style-exo">${e.exo}</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px">${e.desc}</p>
+      <div class="style-tip">${e.tip}</div>
+    </div>
+    <button onclick="sendToChat()" style="width:100%;margin-top:4px;padding:12px;border:0.5px solid var(--purple);border-radius:12px;background:var(--purple-dim);color:var(--purple);font-family:Outfit,sans-serif;font-size:14px;cursor:pointer">
+      Faire cet exercice avec Claude ↗
+    </button>
+  `;
+}
+function changeExo(dir) {
+  state.currentExo = (state.currentExo + dir + STYLE_EXERCICES.length) % STYLE_EXERCICES.length;
+  save();
+  renderStyle();
+}
+function sendToChat() {
+  const e = STYLE_EXERCICES[state.currentExo % STYLE_EXERCICES.length];
+  showToast(`Ouvre Claude et dis-lui : "Je veux faire l'exercice de style : ${e.exo}"`);
+}
+
+// ── SETTINGS ──
+function toggleSetting(el, key) {
+  el.classList.toggle('on');
+  state.settings[key] = el.classList.contains('on');
+  save();
+  showToast(state.settings[key] ? `Alerte ${key} activée` : `Alerte ${key} désactivée`);
+}
+
+async function requestNotifPermission() {
+  if (!('Notification' in window)) {
+    showToast('Notifications non supportées sur ce navigateur');
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  document.getElementById('notif-status').textContent = perm === 'granted' ? 'Activées ✓' : 'Refusées';
+  if (perm === 'granted') {
+    showToast('Notifications activées ! Les alertes sont configurées.');
+    scheduleNotifications();
+  }
+}
+
+function scheduleNotifications() {
+  if (!('serviceWorker' in navigator)) return;
+  const now = new Date();
+  const h = now.getHours();
+  // Notifications via SW si dispo, sinon on affiche le toast à l'heure
+  // Pour l'instant, on utilise un polling léger
+}
+
+function resetData() {
+  if (confirm('Réinitialiser toute la progression ?')) {
+    localStorage.removeItem('ena_state');
+    location.reload();
+  }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── ALERTES HEURE ──
+function checkTimeAlerts() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const dow = now.getDay();
+  if (m !== 0) return;
+  if (h === 6 && state.settings.style) showToast('6h00 — Exercice de style ENA. C'est le moment.');
+  if (h === 12 && state.settings.theme && dow >= 1 && dow <= 5) showToast('12h00 — Lecture thème du jour. 1 idée à noter.');
+  if (h === 7 && state.settings.samedi && dow === 6) showToast('Samedi 7h — Session longue. Dissertation complète.');
+}
+
+// ── INIT ──
+initHeader();
+initToday();
+initThemes();
+renderStyle();
+setInterval(checkTimeAlerts, 60000);
+checkTimeAlerts();
+
+// SW registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
